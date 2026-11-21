@@ -1,13 +1,13 @@
-# php2shell patches — CVE-2026-109618 / CVE-2026-109619 / CVE-2026-115560 / CVE-2026-126714 / CVE-2026-129496 / CVE-2026-128064 for old PHP (5.4–8.1) & OpenCart / HestiaCP
+# php2shell patches — CVE-2026-109618 / CVE-2026-109619 / CVE-2026-115560 / CVE-2026-126714 / CVE-2026-129496 / CVE-2026-128064 / CVE-2026-129289 for old PHP (5.4–8.1) & OpenCart / HestiaCP
 
 [![CI](https://github.com/Anton-Barinov/php2shell-patches/actions/workflows/ci.yml/badge.svg)](https://github.com/Anton-Barinov/php2shell-patches/actions/workflows/ci.yml)
 
 Emergency backports and hardening for **CVE-2026-109618**, **CVE-2026-109619**, **CVE-2026-115560**,
-**CVE-2026-126714** ("phpAfterShell"), **CVE-2026-129496**, and **CVE-2026-128064** — critical security vulnerabilities in PHP.
+**CVE-2026-126714** ("phpAfterShell"), **CVE-2026-129496**, **CVE-2026-128064**, and **CVE-2026-129289** (PHP-FPM FastCGI request smuggling) — critical security vulnerabilities in PHP.
 Upstream patched CVE-2026-109618 and CVE-2026-109619 on 21 Oct 2026 (PHP 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35).
 On 19 Nov 2026, the PHP Group released PHP 8.5.13 / 8.4.28 / 8.3.37 / 8.2.36, officially turning
 `session.upload_progress.enabled = 0` by default (**CVE-2026-115560**), addressing **CVE-2026-126714** (session file
-truncation TOCTOU), **CVE-2026-129496** (timezone cache use-after-free), and **CVE-2026-128064** (mixed-case HTTPS/FTPS cleartext downgrade).
+truncation TOCTOU), **CVE-2026-129496** (timezone cache use-after-free), **CVE-2026-128064** (mixed-case HTTPS/FTPS cleartext downgrade), and **CVE-2026-129289** (PHP-FPM request smuggling).
 **PHP 5.4, 5.5, 5.6, 7.x, 8.0, 8.1 are EOL and get no official fix** — this
 repo packages complete EOL backports (official + community) plus emergency hardening
 for legacy stacks: **OpenCart, WordPress, Drupal, Joomla, Magento**, any
@@ -70,7 +70,7 @@ stays enabled.
 
 ---
 
-## 🛡️ Complete Vulnerability Coverage (6 CVEs)
+## 🛡️ Complete Vulnerability Coverage (7 CVEs)
 
 This repository provides backports covering all critical security flaws disclosed in October and November 2026:
 
@@ -82,6 +82,7 @@ This repository provides backports covering all critical security flaws disclose
 | **CVE-2026-126714** | `ext/session/mod_files.c` | "phpAfterShell" session file truncation TOCTOU race condition | Critical (9.4) | Standalone backports: [`cve-2026-126714-php7-8.patch`](patches/cve-2026-126714-php7-8.patch), [`cve-2026-126714-php5.patch`](patches/cve-2026-126714-php5.patch) |
 | **CVE-2026-129496** | `main/main.c` | Timezone cache use-after-free during early error logging | High (7.5) | Standalone backports: [`cve-2026-129496-php7-8.patch`](patches/cve-2026-129496-php7-8.patch), [`cve-2026-129496-php5.patch`](patches/cve-2026-129496-php5.patch) |
 | **CVE-2026-128064** | `ext/standard/*_fopen_wrapper.c` | Mixed-case `HTTPS://` / `FTPS://` URL scheme cleartext stream downgrade | High (8.2) | Standalone backports: [`cve-2026-128064-php7-8.patch`](patches/cve-2026-128064-php7-8.patch), [`cve-2026-128064-php70-72.patch`](patches/cve-2026-128064-php70-72.patch), [`cve-2026-128064-php5.patch`](patches/cve-2026-128064-php5.patch) |
+| **CVE-2026-129289** | `main/SAPI.c`, `main/fastcgi.c` | PHP-FPM FastCGI request smuggling via unread body with persistent connections | Critical (9.2) | Standalone backports: [`cve-2026-129289-php7-8.patch`](patches/cve-2026-129289-php7-8.patch) (PHP 7.0–8.1), [`cve-2026-129289-php5.patch`](patches/cve-2026-129289-php5.patch) (PHP 5.6) |
 
 ---
 
@@ -89,7 +90,7 @@ This repository provides backports covering all critical security flaws disclose
 
 | Your PHP | Official fix? | What to do |
 |---|---|---|
-| 8.5.x < 8.5.13 | ✅ official (8.5.13+) | `apt upgrade` to 8.5.13+ (fixes CVE-2026-109618, 109619, 115560, 126714, 129496, 128064) |
+| 8.5.x < 8.5.13 | ✅ official (8.5.13+) | `apt upgrade` to 8.5.13+ (fixes CVE-2026-109618, 109619, 115560, 126714, 129496, 128064, 129289) |
 | 8.4.x < 8.4.28 | ✅ official (8.4.28+) | `apt upgrade` to 8.4.28+ |
 | 8.3.x < 8.3.37 | ✅ official (8.3.37+) | `apt upgrade` to 8.3.37+ |
 | 8.2.x < 8.2.36 | ✅ official (8.2.36+) | `apt upgrade` to 8.2.36+ (note: 8.2 EOL 31 Dec 2026 — plan upgrade) |
@@ -876,6 +877,11 @@ In November 2026, the PHP Group disclosed three additional vulnerabilities addre
    - **PHP 7.3 – 8.1:** [`patches/cve-2026-128064-php7-8.patch`](patches/cve-2026-128064-php7-8.patch) (also available as [`patches/cve-2026-128064-php73-81.patch`](patches/cve-2026-128064-php73-81.patch))
    - **PHP 7.0 – 7.2:** [`patches/cve-2026-128064-php70-72.patch`](patches/cve-2026-128064-php70-72.patch)
    - **PHP 5.4 – 5.6:** [`patches/cve-2026-128064-php5.patch`](patches/cve-2026-128064-php5.patch)
+
+4. **CVE-2026-129289**: PHP-FPM FastCGI Request Smuggling via unread `php://input` stream on persistent connections (`fastcgi_keep_conn on`) in `main/SAPI.c` and `main/fastcgi.c` (or `sapi/*/fastcgi.c` in PHP 5.6).
+   - **PHP 7.0 – 8.1:** [`patches/cve-2026-129289-php7-8.patch`](patches/cve-2026-129289-php7-8.patch)
+   - **PHP 5.6:** [`patches/cve-2026-129289-php5.patch`](patches/cve-2026-129289-php5.patch)
+   *(Note: PHP 5.4 and 5.5 do not contain lazy `php://input` streaming and are inherently immune to this flaw).*
 
 *(Note: Users building on Remi Collet trees via `remicollet/php-src-security` already have these backported by Remi in the latest git heads).*
 
