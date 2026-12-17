@@ -1,13 +1,12 @@
-# php2shell patches — CVE-2026-109618 / CVE-2026-109619 / CVE-2026-115560 / CVE-2026-126714 / CVE-2026-129496 / CVE-2026-128064 / CVE-2026-129289 for old PHP (5.4–8.1) & OpenCart / HestiaCP
+# php2shell patches — CVE-2026-109618 / 109619 / 115560 / 126714 / 129496 / 128064 / 129289 / 151070 / 128988 / 151113 / 150630 / 150691 for old PHP (5.4–8.1) & OpenCart / HestiaCP
 
 [![CI](https://github.com/Anton-Barinov/php2shell-patches/actions/workflows/ci.yml/badge.svg)](https://github.com/Anton-Barinov/php2shell-patches/actions/workflows/ci.yml)
 
 Emergency backports and hardening for **CVE-2026-109618**, **CVE-2026-109619**, **CVE-2026-115560**,
-**CVE-2026-126714** ("phpAfterShell"), **CVE-2026-129496**, **CVE-2026-128064**, and **CVE-2026-129289** (PHP-FPM FastCGI request smuggling) — critical security vulnerabilities in PHP.
+**CVE-2026-126714** ("phpAfterShell"), **CVE-2026-129496**, **CVE-2026-128064**, **CVE-2026-129289** (PHP-FPM FastCGI request smuggling), and the **December 17, 2026 Critical CVEs** (**CVE-2026-151070**, **CVE-2026-128988**, **CVE-2026-150185**, **CVE-2026-151113**, **CVE-2026-150630**, **CVE-2026-150691**).
 Upstream patched CVE-2026-109618 and CVE-2026-109619 on 21 Oct 2026 (PHP 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35).
-On 19 Nov 2026, the PHP Group released PHP 8.5.13 / 8.4.28 / 8.3.37 / 8.2.36, officially turning
-`session.upload_progress.enabled = 0` by default (**CVE-2026-115560**), addressing **CVE-2026-126714** (session file
-truncation TOCTOU), **CVE-2026-129496** (timezone cache use-after-free), **CVE-2026-128064** (mixed-case HTTPS/FTPS cleartext downgrade), and **CVE-2026-129289** (PHP-FPM request smuggling).
+On 19 Nov 2026, the PHP Group released PHP 8.5.13 / 8.4.28 / 8.3.37 / 8.2.36 (CVE-2026-115560, 126714, 129496, 128064, 129289).
+On 17 Dec 2026, the PHP Group released **PHP 8.6.1 / 8.5.14 / 8.4.29 / 8.3.38 / 8.2.37**, addressing critical vulnerabilities in `mysqlnd` (`gb18030` SQLi), `ext/standard/exec.c` (multibyte shell escaping bypass), `apache2handler` (`mod_php` reentry/bailout), and OPcache JIT.
 **PHP 5.4, 5.5, 5.6, 7.x, 8.0, 8.1 are EOL and get no official fix** — this
 repo packages complete EOL backports (official + community) plus emergency hardening
 for legacy stacks: **OpenCart, WordPress, Drupal, Joomla, Magento**, any
@@ -70,9 +69,9 @@ stays enabled.
 
 ---
 
-## 🛡️ Complete Vulnerability Coverage (7 CVEs)
+## 🛡️ Complete Vulnerability Coverage (13 CVEs)
 
-This repository provides backports covering all critical security flaws disclosed in October and November 2026:
+This repository provides backports covering all critical security flaws disclosed in October, November, and December 2026:
 
 | CVE | Affected Component | Vulnerability Class | Severity | Protection in This Repository |
 |---|---|---|---|---|
@@ -83,6 +82,10 @@ This repository provides backports covering all critical security flaws disclose
 | **CVE-2026-129496** | `main/main.c` | Timezone cache use-after-free during early error logging | High (7.5) | Standalone backports: [`cve-2026-129496-php7-8.patch`](patches/cve-2026-129496-php7-8.patch), [`cve-2026-129496-php5.patch`](patches/cve-2026-129496-php5.patch) |
 | **CVE-2026-128064** | `ext/standard/*_fopen_wrapper.c` | Mixed-case `HTTPS://` / `FTPS://` URL scheme cleartext stream downgrade | High (8.2) | Standalone backports: [`cve-2026-128064-php7-8.patch`](patches/cve-2026-128064-php7-8.patch), [`cve-2026-128064-php70-72.patch`](patches/cve-2026-128064-php70-72.patch), [`cve-2026-128064-php5.patch`](patches/cve-2026-128064-php5.patch) |
 | **CVE-2026-129289** | `main/SAPI.c`, `main/fastcgi.c` | PHP-FPM FastCGI request smuggling via unread body with persistent connections | Critical (9.2) | Standalone backports: [`cve-2026-129289-php7-8.patch`](patches/cve-2026-129289-php7-8.patch) (PHP 7.0–8.1), [`cve-2026-129289-php5.patch`](patches/cve-2026-129289-php5.patch) (PHP 5.6) |
+| **CVE-2026-151070** | `ext/mysqlnd/mysqlnd_charset.c` | MySQL string escaping bypass with `gb18030` charset (SQL injection) | Critical | Standalone backports: [`cve-2026-151070-php56-73.patch`](patches/cve-2026-151070-php56-73.patch), [`cve-2026-151070-php74-81.patch`](patches/cve-2026-151070-php74-81.patch) |
+| **CVE-2026-128988** / **CVE-2026-150185** | `ext/standard/exec.c` | Multibyte shell escaping bypass (`escapeshellcmd`/`escapeshellarg`/`mail`) & ZTS hang | Critical / High | Standalone backports: [`cve-2026-128988-php5.patch`](patches/cve-2026-128988-php5.patch), [`cve-2026-128988-php70-72.patch`](patches/cve-2026-128988-php70-72.patch), [`cve-2026-128988-php73-81.patch`](patches/cve-2026-128988-php73-81.patch) |
+| **CVE-2026-151113** / **CVE-2026-150630** | `sapi/apache2handler/` | `mod_php` UAF on `ErrorDocument` reentry & memory corruption after aborted `virtual()`/SSI | Critical | Standalone backports: [`cve-2026-151113-150630-php70-71.patch`](patches/cve-2026-151113-150630-php70-71.patch), [`cve-2026-151113-150630-php72-74.patch`](patches/cve-2026-151113-150630-php72-74.patch), [`cve-2026-151113-150630-php80.patch`](patches/cve-2026-151113-150630-php80.patch), [`cve-2026-151113-150630-php81.patch`](patches/cve-2026-151113-150630-php81.patch) |
+| **CVE-2026-150691** | `ext/opcache/jit/` | OPcache JIT memory corruption after process termination during compilation | Critical | Standalone backports: [`cve-2026-150691-php80.patch`](patches/cve-2026-150691-php80.patch), [`cve-2026-150691-php81.patch`](patches/cve-2026-150691-php81.patch) |
 
 ---
 
@@ -90,10 +93,11 @@ This repository provides backports covering all critical security flaws disclose
 
 | Your PHP | Official fix? | What to do |
 |---|---|---|
-| 8.5.x < 8.5.13 | ✅ official (8.5.13+) | `apt upgrade` to 8.5.13+ (fixes CVE-2026-109618, 109619, 115560, 126714, 129496, 128064, 129289) |
-| 8.4.x < 8.4.28 | ✅ official (8.4.28+) | `apt upgrade` to 8.4.28+ |
-| 8.3.x < 8.3.37 | ✅ official (8.3.37+) | `apt upgrade` to 8.3.37+ |
-| 8.2.x < 8.2.36 | ✅ official (8.2.36+) | `apt upgrade` to 8.2.36+ (note: 8.2 EOL 31 Dec 2026 — plan upgrade) |
+| 8.6.x < 8.6.1 | ✅ official (8.6.1+) | `apt upgrade` to 8.6.1+ |
+| 8.5.x < 8.5.14 | ✅ official (8.5.14+) | `apt upgrade` to 8.5.14+ |
+| 8.4.x < 8.4.29 | ✅ official (8.4.29+) | `apt upgrade` to 8.4.29+ |
+| 8.3.x < 8.3.38 | ✅ official (8.3.38+) | `apt upgrade` to 8.3.38+ |
+| 8.2.x < 8.2.37 | ✅ official (8.2.37+) | `apt upgrade` to 8.2.37+ (note: 8.2 EOL 31 Dec 2026 — plan upgrade) |
 | 8.1.x | ⚠️ backport | `php-8.1-minimal.patch` (PHP group) **or** `php-8.1-enhanced-universal.patch` (vanilla php.net) **or** `php-8.1-enhanced-remicollet.patch` (for Remi's tree) |
 | 8.0.x | ⚠️ backport | `php-8.0-minimal.patch` (PHP group) **or** `php-8.0-enhanced-universal.patch` (vanilla php.net) **or** `php-8.0-enhanced-remicollet.patch` (for Remi's tree) |
 | 7.4.x | ⚠️ backport | `php-7.4-minimal.patch` (official) **or** `php-7.4-enhanced-universal.patch` (vanilla php.net) **or** `php-7.4-enhanced-remicollet.patch` (for Remi's tree) |
@@ -884,6 +888,29 @@ In November 2026, the PHP Group disclosed three additional vulnerabilities addre
    *(Note: PHP 5.4 and 5.5 do not contain lazy `php://input` streaming and are inherently immune to this flaw).*
 
 *(Note: Users building on Remi Collet trees via `remicollet/php-src-security` already have these backported by Remi in the latest git heads).*
+
+## Additional Security Backports (December 2026 Critical Vulnerabilities)
+
+On 17 December 2026, the PHP Group released PHP 8.2.37 / 8.3.38 / 8.4.29 / 8.5.14 / 8.6.1 addressing several critical vulnerabilities. Standalone backports for EOL branches (5.6–8.1):
+
+1. **CVE-2026-151070 (GHSA-2pc2-jj6q-5rph)**: `mysqlnd` string escaping bypass with `gb18030` charset leading to SQL injection (`mysqli_real_escape_string()`, `PDO::quote()`, PDO emulated prepared statements) in `ext/mysqlnd/mysqlnd_charset.c`.
+   - **PHP 5.6 – 7.3:** [`patches/cve-2026-151070-php56-73.patch`](patches/cve-2026-151070-php56-73.patch)
+   - **PHP 7.4 – 8.1:** [`patches/cve-2026-151070-php74-81.patch`](patches/cve-2026-151070-php74-81.patch)
+
+2. **CVE-2026-128988 (GHSA-8w5p-3fr7-83xp) & CVE-2026-150185 (GHSA-m3cg-vcm6-v2vc)**: Multibyte shell escaping bypass (`escapeshellcmd()`, `escapeshellarg()`, `mail()` 5th argument) leading to command injection + ZTS multibyte state hang in `ext/standard/exec.c`.
+   - **PHP 5.4 – 5.6:** [`patches/cve-2026-128988-php5.patch`](patches/cve-2026-128988-php5.patch)
+   - **PHP 7.0 – 7.2:** [`patches/cve-2026-128988-php70-72.patch`](patches/cve-2026-128988-php70-72.patch)
+   - **PHP 7.3 – 8.1:** [`patches/cve-2026-128988-php73-81.patch`](patches/cve-2026-128988-php73-81.patch)
+
+3. **CVE-2026-151113 (GHSA-6mvj-rw88-vq2q) & CVE-2026-150630 (GHSA-q3c8-9r63-7m6r)**: Apache2 `mod_php` (`sapi/apache2handler/`) use-after-free on `ErrorDocument` reentry and memory corruption after an included script (`virtual()` / SSI) aborts. *(PHP-FPM and PHP-CGI are not affected).*
+   - **PHP 7.0 – 7.1:** [`patches/cve-2026-151113-150630-php70-71.patch`](patches/cve-2026-151113-150630-php70-71.patch)
+   - **PHP 7.2 – 7.4:** [`patches/cve-2026-151113-150630-php72-74.patch`](patches/cve-2026-151113-150630-php72-74.patch)
+   - **PHP 8.0:** [`patches/cve-2026-151113-150630-php80.patch`](patches/cve-2026-151113-150630-php80.patch)
+   - **PHP 8.1:** [`patches/cve-2026-151113-150630-php81.patch`](patches/cve-2026-151113-150630-php81.patch)
+
+4. **CVE-2026-150691 (GHSA-72xx-jh52-448m)**: OPcache JIT memory corruption after a process is terminated during compilation (`ext/opcache/jit/`). *(Only affects PHP 8.0+ when JIT is enabled).*
+   - **PHP 8.0:** [`patches/cve-2026-150691-php80.patch`](patches/cve-2026-150691-php80.patch)
+   - **PHP 8.1:** [`patches/cve-2026-150691-php81.patch`](patches/cve-2026-150691-php81.patch)
 
 ## Licence
 
