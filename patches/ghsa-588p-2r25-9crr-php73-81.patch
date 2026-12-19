@@ -1,0 +1,58 @@
+--- a/ext/mysqlnd/mysqlnd_alloc.c
++++ b/ext/mysqlnd/mysqlnd_alloc.c
+@@ -560,8 +560,10 @@
+ 		size_t l = length;
+ 		char * p = (char *) ptr;
+ 		char * dest = (char *) FAKE_PTR(ret);
+-		while (*p && l--) {
++		/* Check the length first: ptr[length] can be past the end of the source */
++		while (l && *p) {
+ 			*dest++ = *p++;
++			l--;
+ 		}
+ 		*dest = '\0';
+ 	}
+--- a/ext/mysqlnd/mysqlnd_wireprotocol.c
++++ b/ext/mysqlnd/mysqlnd_wireprotocol.c
+@@ -408,6 +408,10 @@
+ 
+ 	if ((size_t) (p - buf) < packet->header.size) {
+ 		/* auth_plugin_data is split into two parts */
++		if ((size_t)(p - begin) + (SCRAMBLE_LENGTH - SCRAMBLE_LENGTH_323 + 1) > packet->header.size) {
++			php_error_docref(NULL, E_WARNING, "Premature end of data (mysqlnd_wireprotocol.c:%u)", __LINE__);
++			goto premature_end;
++		}
+ 		memcpy(packet->authentication_plugin_data.s + SCRAMBLE_LENGTH_323, p, SCRAMBLE_LENGTH - SCRAMBLE_LENGTH_323);
+ 		p+= SCRAMBLE_LENGTH - SCRAMBLE_LENGTH_323;
+ 		p++; /* 0x0 at the end of the scramble and thus last byte in the packet in 5.1 and previous */
+@@ -1232,12 +1236,17 @@
+ 	READ_RSET_FIELD(org_name);
+ 
+ 	/* 1 byte length */
++	if ((size_t)((p - begin) + 1) > packet->header.size) {
++		php_error_docref(NULL, E_WARNING, "Premature end of data (mysqlnd_wireprotocol.c:%u)", __LINE__);
++		goto premature_end;
++	}
+ 	if (UNEXPECTED(12 != *p)) {
+ 		DBG_ERR_FMT("Protocol error. Server sent false length. Expected 12 got %d", (int) *p);
+ 		php_error_docref(NULL, E_WARNING, "Protocol error. Server sent false length. Expected 12");
+ 	}
+ 
+-	if ((size_t)((p - begin) + 12) > packet->header.size) {
++	/* The length byte and 12 bytes of fixed-length fields */
++	if ((size_t)((p - begin) + 1 + 12) > packet->header.size) {
+ 		php_error_docref(NULL, E_WARNING, "Premature end of data (mysqlnd_wireprotocol.c:%u)", __LINE__);
+ 		goto premature_end;
+ 	}
+@@ -1770,6 +1779,11 @@
+ 	packet->header.size = data_size;
+ 	packet->row_buffer.size = data_size;
+ 
++	if (!data_size) {
++		php_error_docref(NULL, E_WARNING, "Premature end of row packet");
++		DBG_RETURN(FAIL);
++	}
++
+ 	if (ERROR_MARKER == (*(p = packet->row_buffer.ptr))) {
+ 		/*
+ 		   Error message as part of the result set,
