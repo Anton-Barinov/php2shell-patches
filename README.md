@@ -83,10 +83,10 @@ This repository provides backports covering all critical security flaws disclose
 | **CVE-2026-128064** | `ext/standard/*_fopen_wrapper.c` | Mixed-case `HTTPS://` / `FTPS://` URL scheme cleartext stream downgrade | High (8.2) | Standalone backports: [`cve-2026-128064-php7-8.patch`](patches/cve-2026-128064-php7-8.patch), [`cve-2026-128064-php70-72.patch`](patches/cve-2026-128064-php70-72.patch), [`cve-2026-128064-php5.patch`](patches/cve-2026-128064-php5.patch) |
 | **CVE-2026-129289** | `main/SAPI.c`, `main/fastcgi.c` | PHP-FPM FastCGI request smuggling via unread body with persistent connections | Critical (9.2) | Standalone backports: [`cve-2026-129289-php7-8.patch`](patches/cve-2026-129289-php7-8.patch) (PHP 7.0–8.1), [`cve-2026-129289-php5.patch`](patches/cve-2026-129289-php5.patch) (PHP 5.6) |
 | **CVE-2026-151070** | `ext/mysqlnd/mysqlnd_charset.c` | MySQL string escaping bypass with `gb18030` charset (SQL injection) | Critical | Standalone backports: [`cve-2026-151070-php56-73.patch`](patches/cve-2026-151070-php56-73.patch), [`cve-2026-151070-php74-81.patch`](patches/cve-2026-151070-php74-81.patch) |
-| **CVE-2026-128988** / **CVE-2026-150185** | `ext/standard/exec.c` | Multibyte shell escaping bypass (`escapeshellcmd`/`escapeshellarg`/`mail`) & ZTS hang | Critical / High | Standalone backports: [`cve-2026-128988-php5.patch`](patches/cve-2026-128988-php5.patch), [`cve-2026-128988-php70-72.patch`](patches/cve-2026-128988-php70-72.patch), [`cve-2026-128988-php73-81.patch`](patches/cve-2026-128988-php73-81.patch) |
+| **CVE-2026-128988** / **CVE-2026-150185** | `ext/standard/exec.c` | Multibyte shell escaping bypass (`escapeshellcmd`/`escapeshellarg`/`mail`) & ZTS hang | Critical / High | Standalone backports: [`cve-2026-128988-php54.patch`](patches/cve-2026-128988-php54.patch), [`cve-2026-128988-php5.patch`](patches/cve-2026-128988-php5.patch), [`cve-2026-128988-php70-72.patch`](patches/cve-2026-128988-php70-72.patch), [`cve-2026-128988-php73-81.patch`](patches/cve-2026-128988-php73-81.patch) |
 | **CVE-2026-151113** / **CVE-2026-150630** | `sapi/apache2handler/` | `mod_php` UAF on `ErrorDocument` reentry & memory corruption after aborted `virtual()`/SSI | Critical | Standalone backports: [`cve-2026-151113-150630-php54-55.patch`](patches/cve-2026-151113-150630-php54-55.patch), [`cve-2026-151113-150630-php5.patch`](patches/cve-2026-151113-150630-php5.patch), [`cve-2026-151113-150630-php70-71.patch`](patches/cve-2026-151113-150630-php70-71.patch), [`cve-2026-151113-150630-php72-74.patch`](patches/cve-2026-151113-150630-php72-74.patch), [`cve-2026-151113-150630-php80.patch`](patches/cve-2026-151113-150630-php80.patch), [`cve-2026-151113-150630-php81.patch`](patches/cve-2026-151113-150630-php81.patch) |
 | **CVE-2026-150691** | `ext/opcache/jit/` | OPcache JIT memory corruption after process termination during compilation | Critical | Standalone backports: [`cve-2026-150691-php80.patch`](patches/cve-2026-150691-php80.patch), [`cve-2026-150691-php81.patch`](patches/cve-2026-150691-php81.patch) |
-| **GHSA-8mvj-9vcm-2r68** | `ext/session/mod_files.c` | Unvalidated session ID passed to `files` handler path builder | High | Standalone backport: [`ghsa-8mvj-9vcm-2r68-php56-81.patch`](patches/ghsa-8mvj-9vcm-2r68-php56-81.patch) |
+| **GHSA-8mvj-9vcm-2r68** | `ext/session/mod_files.c` | Unvalidated session ID passed to `files` handler path builder | High | Standalone backports: [`ghsa-8mvj-9vcm-2r68-php55.patch`](patches/ghsa-8mvj-9vcm-2r68-php55.patch), [`ghsa-8mvj-9vcm-2r68-php56-81.patch`](patches/ghsa-8mvj-9vcm-2r68-php56-81.patch) *(PHP 5.4 lacks `php_session_valid_key()`)* |
 | **GHSA-588p-2r25-9crr** | `ext/mysqlnd/` | Heap over-reads in `mysqlnd` packet parsers (`_mysqlnd_pestrndup`, `greet_read`, `rset_field_read`, `rowp_read`) | High | Standalone backports: [`ghsa-588p-2r25-9crr-php5.patch`](patches/ghsa-588p-2r25-9crr-php5.patch), [`ghsa-588p-2r25-9crr-php70.patch`](patches/ghsa-588p-2r25-9crr-php70.patch), [`ghsa-588p-2r25-9crr-php71-72.patch`](patches/ghsa-588p-2r25-9crr-php71-72.patch), [`ghsa-588p-2r25-9crr-php73-81.patch`](patches/ghsa-588p-2r25-9crr-php73-81.patch) |
 
 ---
@@ -900,7 +900,8 @@ On 17 December 2026, the PHP Group released PHP 8.2.37 / 8.3.38 / 8.4.29 / 8.5.1
    - **PHP 7.4 – 8.1:** [`patches/cve-2026-151070-php74-81.patch`](patches/cve-2026-151070-php74-81.patch)
 
 2. **CVE-2026-128988 (GHSA-8w5p-3fr7-83xp) & CVE-2026-150185 (GHSA-m3cg-vcm6-v2vc)**: Multibyte shell escaping bypass (`escapeshellcmd()`, `escapeshellarg()`, `mail()` 5th argument) leading to command injection + ZTS multibyte state hang in `ext/standard/exec.c`.
-   - **PHP 5.4 – 5.6:** [`patches/cve-2026-128988-php5.patch`](patches/cve-2026-128988-php5.patch)
+   - **PHP 5.4:** [`patches/cve-2026-128988-php54.patch`](patches/cve-2026-128988-php54.patch)
+   - **PHP 5.5 – 5.6:** [`patches/cve-2026-128988-php5.patch`](patches/cve-2026-128988-php5.patch)
    - **PHP 7.0 – 7.2:** [`patches/cve-2026-128988-php70-72.patch`](patches/cve-2026-128988-php70-72.patch)
    - **PHP 7.3 – 8.1:** [`patches/cve-2026-128988-php73-81.patch`](patches/cve-2026-128988-php73-81.patch)
 
@@ -916,11 +917,12 @@ On 17 December 2026, the PHP Group released PHP 8.2.37 / 8.3.38 / 8.4.29 / 8.5.1
    - **PHP 8.0:** [`patches/cve-2026-150691-php80.patch`](patches/cve-2026-150691-php80.patch)
    - **PHP 8.1:** [`patches/cve-2026-150691-php81.patch`](patches/cve-2026-150691-php81.patch)
 
-5. **GHSA-8mvj-9vcm-2r68**: Validate the session ID (`php_session_valid_key()`) before building a `files` handler path in `ext/session/mod_files.c`.
+5. **GHSA-8mvj-9vcm-2r68**: Validate the session ID (`php_session_valid_key()`) before building a `files` handler path in `ext/session/mod_files.c`. *(Vanilla PHP 5.4 does not have `php_session_valid_key()`.)*
+   - **PHP 5.5:** [`patches/ghsa-8mvj-9vcm-2r68-php55.patch`](patches/ghsa-8mvj-9vcm-2r68-php55.patch)
    - **PHP 5.6 – 8.1:** [`patches/ghsa-8mvj-9vcm-2r68-php56-81.patch`](patches/ghsa-8mvj-9vcm-2r68-php56-81.patch)
 
 6. **GHSA-588p-2r25-9crr**: Heap over-reads and missing bounds checks in `ext/mysqlnd/` (`_mysqlnd_pestrndup` length-first loop, `greet_read` scramble + trailing byte check, `rset_field_read` length+12 check, and empty `rowp_read` packet rejection).
-   - **PHP 5.6:** [`patches/ghsa-588p-2r25-9crr-php5.patch`](patches/ghsa-588p-2r25-9crr-php5.patch)
+   - **PHP 5.4 – 5.6:** [`patches/ghsa-588p-2r25-9crr-php5.patch`](patches/ghsa-588p-2r25-9crr-php5.patch)
    - **PHP 7.0:** [`patches/ghsa-588p-2r25-9crr-php70.patch`](patches/ghsa-588p-2r25-9crr-php70.patch)
    - **PHP 7.1 – 7.2:** [`patches/ghsa-588p-2r25-9crr-php71-72.patch`](patches/ghsa-588p-2r25-9crr-php71-72.patch)
    - **PHP 7.3 – 8.1:** [`patches/ghsa-588p-2r25-9crr-php73-81.patch`](patches/ghsa-588p-2r25-9crr-php73-81.patch)
